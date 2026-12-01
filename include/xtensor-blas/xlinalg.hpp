@@ -18,6 +18,7 @@
 #include "xtensor/containers/xarray.hpp"
 #include "xtensor/containers/xtensor.hpp"
 #include "xtensor/core/xeval.hpp"
+#include "xtensor/core/xshape.hpp"
 #include "xtensor/io/xio.hpp"
 #include "xtensor/misc/xcomplex.hpp"
 #include "xtensor/misc/xmanipulation.hpp"
@@ -694,10 +695,13 @@ namespace xt
             auto&& t = view_eval<T::static_layout>(xt.derived_cast());
             auto&& o = view_eval<O::static_layout>(xo.derived_cast());
 
-            // is one of each a scalar? just multiply
-            if (t.dimension() == 0 || o.dimension() == 0)
+            // Only instantiate the elementwise product if an operand could be a scalar.
+            if constexpr (static_dimension<typename T::shape_type>::value <= 0 || static_dimension<typename O::shape_type>::value <= 0)
             {
-                return return_type(t * o);
+                if (t.dimension() == 0 || o.dimension() == 0)
+                {
+                    return return_type(t * o);
+                }
             }
             if (t.dimension() == 1 && o.dimension() == 1)
             {
