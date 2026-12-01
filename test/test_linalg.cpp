@@ -66,6 +66,19 @@ namespace xt
             CHECK(allclose(t5res, t5expected));
         }
 
+        TEST_CASE("matrix_power_even_exponents")
+        {
+            xarray<double> a = {{1, 1, 0}, {1, 0, 1}, {0, 0, 0}};
+            xarray<double> fourth = {{5, 3, 2}, {3, 2, 1}, {0, 0, 0}};
+            xarray<double> sixth = {{13, 8, 5}, {8, 5, 3}, {0, 0, 0}};
+            CHECK_EQ(linalg::matrix_power(a, 4), fourth);
+            CHECK_EQ(linalg::matrix_power(a, 6), sixth);
+
+            xarray<double> b = {{1, 1}, {0, 1}};
+            xarray<double> inverse_fourth = {{1, -4}, {0, 1}};
+            CHECK_EQ(linalg::matrix_power(b, -4), inverse_fourth);
+        }
+
         TEST_CASE("det")
         {
             xarray<double> a = {{1, 2}, {3, 4}};

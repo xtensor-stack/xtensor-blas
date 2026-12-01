@@ -1487,7 +1487,7 @@ namespace xt
             while (~n & (1 << i))
             {
                 blas::gemm(mat, mat, temp);
-                temp = res;
+                mat = temp;
                 ++i;
             }
             ++i;
