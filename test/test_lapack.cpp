@@ -195,6 +195,37 @@ namespace xt
             }
         }
 
+        TEST_CASE("solve_multiple_rhs")
+        {
+            const xarray<double> L = {{2., 0.}, {1., 2.}};
+            const xarray<double> expected = {{1., 2., -1.}, {3., -1., 4.}};
+            const xarray<double> triangular_rhs = {{2., 4., -2.}, {7., 0., 7.}};
+            const xarray<double> cholesky_rhs = {{10., 6., 4.}, {17., -1., 18.}};
+
+            CHECK(linalg::solve_triangular(L, triangular_rhs) == expected);
+            CHECK(linalg::solve_cholesky(L, cholesky_rhs) == expected);
+        }
+
+        TEST_CASE("solve_rhs_view")
+        {
+            xtensor<double, 2, layout_type::column_major> source = {{9., 4., 8.}, {7., 12., 16.}};
+            const auto original = source;
+            auto rhs = view(source, all(), range(1, 3));
+            const xarray<double> expected = {{1., 2.}, {3., 4.}};
+
+            SUBCASE("triangular")
+            {
+                const xarray<double> A = {{4., 0.}, {0., 4.}};
+                CHECK(linalg::solve_triangular(A, rhs) == expected);
+            }
+            SUBCASE("cholesky")
+            {
+                const xarray<double> L = {{2., 0.}, {0., 2.}};
+                CHECK(linalg::solve_cholesky(L, rhs) == expected);
+            }
+            CHECK(source == original);
+        }
+
         TEST_CASE("solveTriangular")
         {
             const xt::xtensor<double, 2> A = {
