@@ -18,6 +18,7 @@
 #include "xtensor/containers/xarray.hpp"
 #include "xtensor/containers/xtensor.hpp"
 #include "xtensor/core/xeval.hpp"
+#include "xtensor/generators/xbuilder.hpp"
 #include "xtensor/io/xio.hpp"
 #include "xtensor/misc/xcomplex.hpp"
 #include "xtensor/misc/xmanipulation.hpp"
@@ -1291,6 +1292,7 @@ namespace xt
          * Solves a system of linear equations M*X = B with a symmetric
          * where M = A*A**T if uplo is L.
          * Factorization of M can be computed with cholesky.
+         * The right-hand side can be a vector or a matrix with one right-hand side per column.
          * @return solution X
          */
         template <class T, class D>
@@ -1298,7 +1300,8 @@ namespace xt
         {
             assert_nd_square(A);
             auto M = copy_to_layout<layout_type::column_major>(A.derived_cast());
-            auto p = copy_to_layout<layout_type::column_major>(b.derived_cast());
+            auto p = empty<typename D::value_type, layout_type::column_major>(b.derived_cast().shape());
+            p.assign(b);
 
             int info = lapack::potrs(M, p, 'L');
 
@@ -1311,7 +1314,8 @@ namespace xt
         }
 
         /**
-         * Solves Ax = b, where A is a lower triangular matrix
+         * Solves Ax = b, where A is a lower triangular matrix.
+         * The right-hand side can be a vector or a matrix with one right-hand side per column.
          * @return solution x
          */
         template <class T, class D>
@@ -1319,7 +1323,8 @@ namespace xt
         {
             assert_nd_square(A);
             auto M = copy_to_layout<layout_type::column_major>(A.derived_cast());
-            auto p = copy_to_layout<layout_type::column_major>(b.derived_cast());
+            auto p = empty<typename D::value_type, layout_type::column_major>(b.derived_cast().shape());
+            p.assign(b);
 
             int info = lapack::trtrs(M, p, 'L', 'N');
 

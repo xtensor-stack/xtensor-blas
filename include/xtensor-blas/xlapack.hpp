@@ -431,18 +431,22 @@ namespace xt
             XTENSOR_ASSERT(A.dimension() == 2);
             XTENSOR_ASSERT(A.layout() == layout_type::column_major);
 
-            XTENSOR_ASSERT(b.dimension() == 1);
+            XTENSOR_ASSERT(b.dimension() == 1 || b.dimension() == 2);
+            XTENSOR_ASSERT(b.dimension() == 1 || b.layout() == layout_type::column_major);
 
             XTENSOR_ASSERT(A.shape()[0] == A.shape()[1]);
+            XTENSOR_ASSERT(A.shape()[0] == b.shape()[0]);
 
+            const auto n = static_cast<blas_index_t>(A.shape()[0]);
+            const auto nrhs = b.dimension() == 2 ? static_cast<blas_index_t>(b.shape()[1]) : 1;
             int info = cxxlapack::potrs<blas_index_t>(
                 uplo,
-                static_cast<blas_index_t>(A.shape()[0]),
-                1,
+                n,
+                nrhs,
                 A.data(),
-                static_cast<blas_index_t>(A.shape()[0]),
+                std::max(blas_index_t(1), n),
                 b.data(),
-                static_cast<blas_index_t>(b.shape()[0])
+                std::max(blas_index_t(1), static_cast<blas_index_t>(b.shape()[0]))
             );
 
             return info;
@@ -454,20 +458,24 @@ namespace xt
             XTENSOR_ASSERT(A.dimension() == 2);
             XTENSOR_ASSERT(A.layout() == layout_type::column_major);
 
-            XTENSOR_ASSERT(b.dimension() == 1);
+            XTENSOR_ASSERT(b.dimension() == 1 || b.dimension() == 2);
+            XTENSOR_ASSERT(b.dimension() == 1 || b.layout() == layout_type::column_major);
 
             XTENSOR_ASSERT(A.shape()[0] == A.shape()[1]);
+            XTENSOR_ASSERT(A.shape()[0] == b.shape()[0]);
 
+            const auto n = static_cast<blas_index_t>(A.shape()[0]);
+            const auto nrhs = b.dimension() == 2 ? static_cast<blas_index_t>(b.shape()[1]) : 1;
             int info = cxxlapack::trtrs<blas_index_t>(
                 uplo,
                 trans,
                 diag,
-                static_cast<blas_index_t>(A.shape()[0]),
-                1,
+                n,
+                nrhs,
                 A.data(),
-                static_cast<blas_index_t>(A.shape()[0]),
+                std::max(blas_index_t(1), n),
                 b.data(),
-                static_cast<blas_index_t>(b.shape()[0])
+                std::max(blas_index_t(1), static_cast<blas_index_t>(b.shape()[0]))
             );
 
             return info;
