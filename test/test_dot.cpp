@@ -8,6 +8,7 @@
  ****************************************************************************/
 
 #include "xtensor/containers/xarray.hpp"
+#include "xtensor/containers/xfixed.hpp"
 #include "xtensor/generators/xbuilder.hpp"
 #include "xtensor/views/xstrided_view.hpp"
 #include "xtensor/views/xview.hpp"
@@ -19,6 +20,23 @@ namespace xt
 {
     TEST_SUITE("xdot")
     {
+        TEST_CASE("dot_fixed_shape_matrices")
+        {
+            xtensor_fixed<double, xshape<2, 3>> a = {{1., 2., 3.}, {4., 5., 6.}};
+            xtensor_fixed<double, xshape<3, 2>> b = {{1., 2.}, {3., 4.}, {5., 6.}};
+            xarray<double> expected = {{22., 28.}, {49., 64.}};
+            CHECK_EQ(linalg::dot(a, b), expected);
+        }
+
+        TEST_CASE("dot_scalar")
+        {
+            xarray<double> scalar = 2.;
+            xarray<double> a = {{1., -2.}, {3., 0.}};
+            xarray<double> expected = {{2., -4.}, {6., 0.}};
+            CHECK_EQ(linalg::dot(scalar, a), expected);
+            CHECK_EQ(linalg::dot(a, scalar), expected);
+        }
+
         TEST_CASE("matrix_times_vector")
         {
             xarray<float> a = xt::ones<float>({1, 4});
