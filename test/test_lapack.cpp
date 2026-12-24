@@ -130,7 +130,7 @@ namespace xt
             auto br = linalg::inv(b);
             CHECK_EQ(b, br);
             auto t_r_major = xarray<double>::from_shape({3, 3});
-            assign_data(t_r_major, t, true);
+            t_r_major = t;
             auto almost_eye = linalg::dot(t_r_major, a);
             auto e = xt::eye(3);
             auto d = almost_eye - e;
