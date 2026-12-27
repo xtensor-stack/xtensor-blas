@@ -49,16 +49,31 @@
 #include <complex>
 
 // ---------------------------------------------------------------------------
-// LAPACKE C API declarations (self-contained, LP64 by default).
+// LAPACKE C API declarations.
 //
- // These mirror <lapacke.h> (Reference-LAPACK). They are declared here rather
- // than included so that this header stays self-contained: some BLAS
- // packages (e.g. the emscripten-forge openblas package) ship the library
- // without installing lapacke.h. This follows the same pattern as the
- // vendored xflens/cxxblas/drivers/cblas.h, which declares the CBLAS API
- // itself. If the real <lapacke.h> is included as well, the declarations
- // are identical and coexist.
+// Prefer the real <lapacke.h> when the BLAS/LAPACK provider installs it
+// (e.g. the emscripten-forge openblas-dev package). LAPACK_COMPLEX_CPP makes
+// lapack_complex_float/double alias std::complex, matching what xtensor
+// passes; only pointers cross the library boundary, and std::complex is
+// layout-compatible with the C99/struct representations the library itself
+// was compiled with.
+// Falls back to self-contained declarations (LP64 by default) when lapacke.h
+// is not installed, following the pattern of the vendored
+// xflens/cxxblas/drivers/cblas.h which declares the CBLAS API itself.
 // ---------------------------------------------------------------------------
+
+#if defined(__has_include)
+#  if __has_include(<lapacke.h>)
+#    ifndef LAPACK_COMPLEX_CPP
+#      define LAPACK_COMPLEX_CPP 1
+#    endif
+#    include <lapacke.h>
+#    define XTBLAS_HAVE_SYSTEM_LAPACKE 1
+#  endif
+#endif
+
+#ifndef XTBLAS_HAVE_SYSTEM_LAPACKE
+
 
 #ifndef XTBLAS_LAPACK_INT_TYPE
 #define XTBLAS_LAPACK_INT_TYPE int // LP64
@@ -163,6 +178,8 @@ lapack_int LAPACKE_zgelsd(int matrix_layout, lapack_int m, lapack_int n, lapack_
 #ifdef __cplusplus
 } // extern "C"
 #endif
+#endif // XTBLAS_HAVE_SYSTEM_LAPACKE
+
 
 // ---------------------------------------------------------------------------
 // cxxlapack-compatible implementations forwarding to LAPACKE.
