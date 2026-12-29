@@ -23,9 +23,7 @@
 #include "xtensor-blas/xblas_utils.hpp"
 #include "xtl/xcomplex.hpp"
 
-// xblas_config.hpp is included first: it may define XTENSOR_BLAS_USE_LAPACKE,
-// which selects the LAPACKE backend below instead of the raw Fortran symbol
-// declarations of cxxlapack (see xlapack_lapacke.hpp for rationale).
+// Select the LAPACK backend after reading xblas_config.hpp.
 #ifdef XTENSOR_BLAS_USE_LAPACKE
 #include "xtensor-blas/xlapack_lapacke.hpp"
 #else
