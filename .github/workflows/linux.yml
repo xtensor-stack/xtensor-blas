@@ -13,7 +13,7 @@ defaults:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    name: ${{ matrix.sys.compiler }} ${{ matrix.sys.version }} - ${{ matrix.sys.blas }}
+    name: ${{ matrix.sys.compiler }} ${{ matrix.sys.version }} - ${{ matrix.sys.blas }}${{ matrix.sys.lapacke && ' (LAPACKE)' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -25,6 +25,7 @@ jobs:
         - {compiler: gcc, version: '13', blas: OpenBLAS}
         - {compiler: gcc, version: '13', blas: mkl}
         - {compiler: gcc, version: '14', blas: OpenBLAS}
+        - {compiler: gcc, version: '14', blas: OpenBLAS, lapacke: true}
         - {compiler: gcc, version: '14', blas: mkl}
         - {compiler: clang, version: '17', blas: OpenBLAS}
         - {compiler: clang, version: '18', blas: mkl}
@@ -74,6 +75,8 @@ jobs:
       run: micromamba install 'openblas==0.3.29=pthreads*' blas-devel
 
     - name: Configure using CMake
+      env:
+        CXXFLAGS: ${{ matrix.sys.lapacke && '-DXTENSOR_BLAS_USE_LAPACKE' || '' }}
       run: cmake -Bbuild -DBUILD_TESTS=ON -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX -DCMAKE_SYSTEM_IGNORE_PATH=/usr/lib
 
     - name: Build
