@@ -19,10 +19,16 @@
 #include "xtensor/misc/xcomplex.hpp"
 #include "xtensor/utils/xutils.hpp"
 
-#include "xflens/cxxlapack/cxxlapack.cxx"
 #include "xtensor-blas/xblas_config.hpp"
 #include "xtensor-blas/xblas_utils.hpp"
 #include "xtl/xcomplex.hpp"
+
+// Select the LAPACK backend after reading xblas_config.hpp.
+#ifdef XTENSOR_BLAS_USE_LAPACKE
+#include "xtensor-blas/xlapack_lapacke.hpp"
+#else
+#include "xflens/cxxlapack/cxxlapack.cxx"
+#endif
 
 namespace xt
 {

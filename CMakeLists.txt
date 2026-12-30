@@ -78,6 +78,7 @@ set(XTENSOR_BLAS_HEADERS
     ${INCLUDE_DIR}/xtensor-blas/xblas_config.hpp
     ${INCLUDE_DIR}/xtensor-blas/xblas_config_cling.hpp
     ${INCLUDE_DIR}/xtensor-blas/xlapack.hpp
+    ${INCLUDE_DIR}/xtensor-blas/xlapack_lapacke.hpp
     ${INCLUDE_DIR}/xtensor-blas/xlinalg.hpp
 )
 
