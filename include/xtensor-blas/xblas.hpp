@@ -11,6 +11,7 @@
 #define XBLAS_HPP
 
 #include <algorithm>
+#include <cstddef>
 
 #include "xtensor/containers/xarray.hpp"
 #include "xtensor/containers/xtensor.hpp"
@@ -39,10 +40,19 @@ namespace xt
             auto&& ad = view_eval<E::static_layout>(a.derived_cast());
             XTENSOR_ASSERT(ad.dimension() == 1);
 
+            auto n = static_cast<blas_index_t>(ad.shape()[0]);
+            auto stride = stride_front(ad);
+            auto* data = ad.data() + ad.data_offset();
+            if (stride < 0 && n > 0)
+            {
+                // Norms are order-independent; BLAS ASUM requires a positive increment.
+                data += (static_cast<std::ptrdiff_t>(n) - 1) * stride;
+                stride = -stride;
+            }
             cxxblas::asum<blas_index_t>(
-                static_cast<blas_index_t>(ad.shape()[0]),
-                ad.data() + ad.data_offset(),
-                stride_front(ad),
+                n,
+                data,
+                stride,
                 result
             );
         }
@@ -59,10 +69,19 @@ namespace xt
             auto&& ad = view_eval<E::static_layout>(a.derived_cast());
             XTENSOR_ASSERT(ad.dimension() == 1);
 
+            auto n = static_cast<blas_index_t>(ad.shape()[0]);
+            auto stride = stride_front(ad);
+            auto* data = ad.data() + ad.data_offset();
+            if (stride < 0 && n > 0)
+            {
+                // Norms are order-independent; BLAS NRM2 requires a positive increment.
+                data += (static_cast<std::ptrdiff_t>(n) - 1) * stride;
+                stride = -stride;
+            }
             cxxblas::nrm2<blas_index_t>(
-                static_cast<blas_index_t>(ad.shape()[0]),
-                ad.data() + ad.data_offset(),
-                stride_front(ad),
+                n,
+                data,
+                stride,
                 result
             );
         }
