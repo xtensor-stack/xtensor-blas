@@ -12,6 +12,7 @@
 #include "xtensor/containers/xarray.hpp"
 #include "xtensor/generators/xbuilder.hpp"
 #include "xtensor/generators/xrandom.hpp"
+#include "xtensor/misc/xmanipulation.hpp"
 #include "xtensor/views/xview.hpp"
 
 #include "doctest/doctest.h"
@@ -35,6 +36,31 @@ namespace xt
         TEST_CASE("norm_float_arange")
         {
             xt::linalg::norm(xt::arange<float>(15), 1);
+        }
+
+        TEST_CASE("norm_reversed_view")
+        {
+            xt::xarray<double> values = {1, 2, 3, 4, 5};
+            auto reversed = xt::flip(values, 0);
+            CHECK(xt::linalg::norm(reversed, 1) == doctest::Approx(15));
+            CHECK(xt::linalg::norm(reversed, 2) == doctest::Approx(std::sqrt(55.0)));
+
+            auto stepped = xt::view(values, xt::range(0, 5, 2));
+            auto reversed_step = xt::flip(stepped, 0);
+            CHECK(xt::stride_front(reversed_step) == -2);
+            CHECK(xt::linalg::norm(reversed_step, 1) == doctest::Approx(9));
+            CHECK(xt::linalg::norm(reversed_step, 2) == doctest::Approx(std::sqrt(35.0)));
+        }
+
+        TEST_CASE("norm_reversed_complex_view")
+        {
+            xt::xarray<std::complex<double>> values = {std::complex<double>(1, 2), std::complex<double>(3, 4)};
+            auto reversed = xt::flip(values, 0);
+            double asum = 0;
+            xt::blas::asum(reversed, asum);
+            CHECK(asum == doctest::Approx(10));
+            CHECK(xt::linalg::norm(reversed, 1) == doctest::Approx(std::sqrt(5.0) + 5));
+            CHECK(xt::linalg::norm(reversed, 2) == doctest::Approx(std::sqrt(30.0)));
         }
     }
 }  // namespace xt
