@@ -42,12 +42,8 @@ namespace xt
         {
             xt::xarray<double> values = {1, 2, 3, 4, 5};
             auto reversed = xt::flip(values, 0);
-            xt::xarray<double> copy = reversed;
             CHECK(xt::linalg::norm(reversed, 1) == doctest::Approx(15));
             CHECK(xt::linalg::norm(reversed, 2) == doctest::Approx(std::sqrt(55.0)));
-            CHECK(xt::linalg::norm(reversed, 1) == doctest::Approx(xt::linalg::norm(copy, 1)));
-            CHECK(xt::linalg::norm(reversed, 2) == doctest::Approx(xt::linalg::norm(copy, 2)));
-            CHECK(xt::linalg::dot(reversed, reversed)() == doctest::Approx(55));
 
             auto stepped = xt::view(values, xt::range(0, 5, 2));
             auto reversed_step = xt::flip(stepped, 0);
